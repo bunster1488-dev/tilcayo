@@ -6,7 +6,7 @@ import java.net.URL
 /** Проверка обновлений: читает version.json из репозитория на GitHub. */
 object Updater {
     const val VERSION_URL = "https://raw.githubusercontent.com/bunster1488-dev/tilcayo/main/version.json"
-    const val APK_FALLBACK = "https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.70/tilcayo-play-3.9.70-vc3000000.apk"
+    const val APK_FALLBACK = "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-play.apk"
 
     class Info(val code: Int, val name: String, val apk: String, val notes: String)
 

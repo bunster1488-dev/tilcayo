@@ -1,6 +1,6 @@
 {
   "versionCode": 3000000,
-  "versionName": "3.9.70",
-  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.70/tilcayo-dev-3.9.70-vc3000000.apk",
-  "notes": "Версия 3.9.70"
+  "versionName": "3.9.71",
+  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-dev.apk",
+  "notes": "Исправлена двойная прокрутка списка заданий"
 }
