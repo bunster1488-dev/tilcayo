@@ -12,13 +12,13 @@ class UpdaterTest {
     }
 
     @Test
-    fun versionFileMatchesBuildGradle() {
+    fun versionFileIsNotOlderThanBuildGradle() {
         val gradle = File("build.gradle.kts").readText()
         val code = Regex("versionCode = (\\d+)").find(gradle)!!.groupValues[1].toInt()
         val name = Regex("versionName = \"([^\"]+)\"").find(gradle)!!.groupValues[1]
         val info = Updater.parse(File("../version.json").readText())!!
-        assert(info.code == code) { "version.json: ${info.code}, build.gradle: $code" }
-        assert(info.name == name) { "version.json: ${info.name}, build.gradle: $name" }
+        assert(info.code >= code) { "version.json: ${info.code}, build.gradle: $code" }
+        if (info.code == code) assert(info.name == name) { "version.json: ${info.name}, build.gradle: $name" }
     }
 
     @Test

@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
-  "apk": "https://github.com/narezy/tilcayo/raw/main/apk/tilcayo.apk",
-  "notes": "Хватка на стене, новое кольцо пуха у босса, исправлена мигающая ночь"
+  "versionCode": 3000001,
+  "versionName": "3.9.71",
+  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-play.apk",
+  "notes": "Исправлена прокрутка списка заданий; Dev и Play получают обновления из форка"
 }

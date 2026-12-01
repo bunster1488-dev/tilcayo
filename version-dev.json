@@ -1,0 +1,6 @@
+{
+  "versionCode": 3000001,
+  "versionName": "3.9.71",
+  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-dev.apk",
+  "notes": "Исправлена прокрутка списка заданий; Dev проверяет обновления из форка"
+}
