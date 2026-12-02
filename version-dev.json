@@ -1,6 +1,5 @@
 {
   "versionCode": 3000000,
   "versionName": "3.9.72",
-  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-dev.apk",
   "notes": "Исправлены награды и прокрутка заданий, новогодняя атака босса, пауза щита и антигравитации во время боя. Добавлен автоматический поиск игры в локальной сети."
 }
