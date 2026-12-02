@@ -1,6 +1,6 @@
 {
   "versionCode": 3000000,
-  "versionName": "3.9.73",
+  "versionName": "3.9.74",
   "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-play.apk",
-  "notes": "Исправлен адрес проверки обновлений: Dev и Play получают свои отдельные APK. Единый versionCode 3000000."
+  "notes": "Разделены сборки Play и Dev; единый versionCode 3000000. Обновление при том же versionCode определяется по versionName."
 }
