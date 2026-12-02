@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/narezy/tilcayo"><img alt="Основа проекта" src="https://img.shields.io/badge/основа-narezy%2Ftilcayo-6d5dfc"></a>
-  <img alt="Версия APK" src="https://img.shields.io/badge/версия-3.9.73-20a464">
+  <img alt="Версия APK" src="https://img.shields.io/badge/версия-3.9.74-20a464">
   <img alt="versionCode" src="https://img.shields.io/badge/versionCode-3000000-2877c7">
   <img alt="Android" src="https://img.shields.io/badge/Android-7.0%2B-3ddc84?logo=android&logoColor=white">
 </p>
@@ -21,12 +21,12 @@
 
 | Сборка | Для чего | Скачать |
 | --- | --- | --- |
-| **Play** | Основная версия | [APK](https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.73/tilcayo-play-3.9.73-vc3000000.apk) |
-| **Dev** | Тестирование новых изменений | [APK](https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.73/tilcayo-dev-3.9.73-vc3000000.apk) |
+| **Play** | Основная версия | [APK](https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.74/tilcayo-play-3.9.74-vc3000000.apk) |
+| **Dev** | Тестирование новых изменений | [APK](https://github.com/bunster1488-dev/tilcayo/releases/download/v3.9.74/tilcayo-dev-3.9.74-vc3000000.apk) |
 
 Подробности каждого выпуска — на странице [Releases](https://github.com/bunster1488-dev/tilcayo/releases).
 
-В версии 3.9.73 Play проверяет `version.json` и скачивает `tilcayo-play.apk`, а Dev проверяет `version-dev.json` и скачивает `tilcayo-dev.apk`. Каналы обновления разделены.
+В версии 3.9.74 Play проверяет `version.json` и скачивает Play APK; Dev проверяет `version-dev.json` и скачивает Dev APK. Play и Dev собраны из своих отдельных APK-основ.
 
 ## 🎮 Об игре
 
@@ -38,7 +38,9 @@
 - **Задания и события:** ежедневные цели, награды и сезонные экраны.
 - **Звук:** музыка и эффекты синтезируются в игре.
 
-## 🛠 Что изменено в 3.9.73
+## 🛠 Что изменено в 3.9.74
+
+- Исправлено смешение вариантов: Play APK собран из Play-основы, Dev APK остаётся отдельной Dev-сборкой.
 
 - Исправлено получение награды за завершённые задания и ограничена прокрутка областью карточек.
 - Новогодняя атака с тростями теперь правильно инициализирует полосы предупреждения и позиции падения.
@@ -51,7 +53,7 @@
 
 Этот репозиторий сохраняет связь с оригиналом через GitHub Fork и ведёт изменения поверх `narezy/tilcayo`. Приложение исходный проект содержит проверку `version.json`; новые сборки будут читать манифесты этого форка.
 
-**Сейчас исходники в ветке `main` ещё соответствуют версии 1.6 оригинального проекта.** APK 3.9.73 собраны из переданных готовых пакетов с точечными исправлениями; эти изменения пока не перенесены в Kotlin-исходники. Поэтому APK из раздела Releases — актуальные сборки для установки, а `./gradlew assembleDebug` пока собирает исходный базовый проект, а не версию 3.9.73. Синхронизация исходников и APK — следующий шаг сопровождения.
+**Сейчас исходники в ветке `main` ещё соответствуют версии 1.6 оригинального проекта.** APK 3.9.74 собраны из переданных готовых пакетов с точечными исправлениями; эти изменения пока не перенесены в Kotlin-исходники. Поэтому APK из раздела Releases — актуальные сборки для установки, а `./gradlew assembleDebug` пока собирает исходный базовый проект, а не версию 3.9.74. Синхронизация исходников и APK — следующий шаг сопровождения.
 
 Для базового исходного проекта нужны JDK 17+ и Android SDK Platform 35:
 
