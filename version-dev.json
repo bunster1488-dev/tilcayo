@@ -2,5 +2,7 @@
   "versionCode": 3000000,
   "versionName": "3.9.75",
   "notes": "Исправлено повторное использование старого APK в кеше обновлятора: имя кеша теперь включает versionName и versionCode. Play и Dev используют свои APK.",
-  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-dev.apk"
+  "apk": "https://github.com/bunster1488-dev/tilcayo/releases/latest/download/tilcayo-dev.apk",
+  "sha256": "9cb52bcf0b45a79e55d4e565996fb44cf7dc2640b65727d9d1ebcc1d3efa2a9c",
+  "size": 5176324
 }
