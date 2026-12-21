@@ -86,7 +86,7 @@ print('DEX logic: pair active, held 40 s at boss, restored, expired together; in
 
 death=method(view,'tilcayoDeathPlaying')
 assert [run(death,{'I':mode,'J':struct.unpack('f',struct.pack('f',t))[0]}) for mode,t in [('c',0),('d',0),('d',.35),('d',.36),('d',1)]]==[0,1,1,0,0]
-assert method(view,'onDraw').count('tilcayoDeathPlaying()Z')==1
+assert method(view,'onDraw').count('tilcayoDrawResult(Landroid/graphics/Canvas;)V')==1
 draw=method(view,'p0')
 assert draw.count('tilcayoBeginDeathTransform')==draw.count('tilcayoEndDeathTransform')==1
 assert draw.index('tilcayoBeginDeathTransform')<draw.index('tilcayoEndDeathTransform')

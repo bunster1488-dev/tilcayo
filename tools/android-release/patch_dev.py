@@ -57,8 +57,8 @@ view=one(view,'    iget v0, v0, Ly/x1;->q:F','    invoke-virtual {v0}, Ly/x1;->t
 view=one(view,'    iget v4, v14, Ly/x1;->z:F','    invoke-virtual {v14}, Ly/x1;->tilcayoEffectiveAntigravity()F\n    move-result v4')
 # Keep the scene behind the death pop and delay the results overlay until it ends.
 def ondraw(t):
-    a='    :cond_5d\n    invoke-virtual/range {p0 .. p1}, Ly/D0;->G'
-    b='    :cond_5d\n    invoke-direct/range {p0 .. p0}, Ly/D0;->tilcayoDeathPlaying()Z\n    move-result v1\n    if-nez v1, :goto_25\n    invoke-virtual/range {p0 .. p1}, Ly/D0;->G'
+    a='    invoke-virtual/range {p0 .. p1}, Ly/D0;->G(Landroid/graphics/Canvas;)V'
+    b='    invoke-direct/range {p0 .. p1}, Ly/D0;->tilcayoDrawResult(Landroid/graphics/Canvas;)V'
     return one(t,a,b)
 view=method(view,'.method public final onDraw(Landroid/graphics/Canvas;)V',ondraw)
 def draw_world(t):
@@ -89,6 +89,16 @@ def draw_world(t):
 view=method(view,'.method public final p0(Landroid/graphics/Canvas;)V',draw_world)
 view=one(view,'# direct methods','.field private tilcayoDeathSave:I\n\n\n# direct methods')
 view+='''
+.method private final tilcayoDrawResult(Landroid/graphics/Canvas;)V
+    .locals 1
+    invoke-direct {p0}, Ly/D0;->tilcayoDeathPlaying()Z
+    move-result v0
+    if-nez v0, :done
+    invoke-virtual {p0, p1}, Ly/D0;->G(Landroid/graphics/Canvas;)V
+    :done
+    return-void
+.end method
+
 .method private final tilcayoDeathPlaying()Z
     .locals 2
     iget-object v0, p0, Ly/D0;->I:Ly/x0;
