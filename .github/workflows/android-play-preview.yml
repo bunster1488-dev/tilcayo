@@ -16,6 +16,11 @@ on:
         type: string
         default: "3000001"
         required: true
+      verify_signature:
+        description: "Sign and verify without uploading a signed APK"
+        type: boolean
+        default: false
+        required: true
       publish:
         description: "Sign and publish a Play prerelease, leaving Latest unchanged"
         type: boolean
@@ -51,7 +56,7 @@ jobs:
           retention-days: 7
 
   publish-preview:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.publish || inputs.verify_signature)
     needs: prepare
     runs-on: ubuntu-latest
     environment: android-release
@@ -93,9 +98,11 @@ jobs:
           "$sdk/zipalign" -c -P 16 4 "$apk"
           cert="$("$sdk/apksigner" verify --print-certs "$apk" | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')"
           test "$cert" = 8eceefb037308d11454af33c0b7fa55f16fe2aab6ea5fecbe506535dc8353a8f
+          printf '%s\n' "Play APK signature matches the baseline signer."
           cd "$d"
           sha256sum "tilcayo-play-$APP_VERSION.apk" > SHA256SUMS.txt
       - name: Publish without changing stable updater
+        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ inputs.version }}
