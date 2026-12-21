@@ -64,7 +64,7 @@ def run(raw, fields, registers=None):
 ag=method(sim,'tilcayoEffectiveAntigravity')
 shield=method(sim,'tilcayoEffectiveShield')
 w=method(sim,'w')
-match=re.search(r'(    iget-object v5, v0, Ly/u1;->O:Ly/i;\s+if-nez v5, (:\S+)\s+iget v5, v0, Ly/u1;->z:F.*?\n\s*\2\b)',w,re.S)
+match=re.search(r'(    iget v5, v0, Ly/u1;->z:F\s+iget-object v6, v0, Ly/u1;->O:Ly/i;\s+if-nez v6, (:\S+).*?\n\s*\2\b)',w,re.S)
 timer=match[1]
 s={'O':None,'z':15.,'q':.8}
 assert run(ag,s)==run(shield,s)==15.
