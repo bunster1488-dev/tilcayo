@@ -13,11 +13,11 @@ sim=(root/'u1.smali').read_text()
 def step(t):
     a='    iget v5, v0, Ly/u1;->z:F'
     b='    iput v5, v0, Ly/u1;->z:F'
-    t=one(t,a,'    iget-object v5, v0, Ly/u1;->O:Ly/i;\n    if-nez v5, :tilcayo_antigrav_paused\n'+a)
+    t=one(t,a,a+'\n    iget-object v6, v0, Ly/u1;->O:Ly/i;\n    if-nez v6, :tilcayo_antigrav_paused')
     t=one(t,b,b+'\n\n    :tilcayo_antigrav_paused')
     assert t.count('    iget v2, v0, Ly/u1;->z:F')==2
     t=t.replace('    iget v2, v0, Ly/u1;->z:F','    invoke-virtual {v0}, Ly/u1;->tilcayoEffectiveAntigravity()F\n    move-result v2')
-    t=re.sub(r'(iput v9, v0, Ly/u1;->z:F)\n.*?(?=    goto :goto_2f)',r'\1\n\n',t,flags=re.S)
+    t=re.sub(r'(iput v9, v0, Ly/u1;->z:F)\n.*?(?=    goto :goto_[0-9a-f]+)',r'\1\n\n',t,flags=re.S)
     assert t.count('    iput v9, v0, Ly/u1;->z:F')==1
     return t
 sim=method(sim,'.method public final w(F)V',step)

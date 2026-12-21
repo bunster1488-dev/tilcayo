@@ -1,4 +1,4 @@
-name: Tilcayo Play preview
+name: Tilcayo Android preview
 on:
   pull_request:
     paths:
@@ -7,22 +7,27 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version name (3.9.80–3.9.99)"
+        description: "Version name (3.9.81–3.9.99)"
         type: string
-        default: "3.9.80"
+        default: "3.9.82"
         required: true
       version_code:
         description: "3.9.80 is 3000001; increment alongside the name"
         type: string
-        default: "3000001"
+        default: "3000003"
         required: true
       verify_signature:
         description: "Sign and verify without uploading a signed APK"
         type: boolean
         default: false
         required: true
+      launch_tested:
+        description: "Both APKs for this revision reached gameplay on Android"
+        type: boolean
+        default: false
+        required: true
       publish:
-        description: "Sign and publish a Play prerelease, leaving Latest unchanged"
+        description: "Sign and publish a Play + Dev prerelease, leaving Latest unchanged"
         type: boolean
         default: false
         required: true
@@ -45,18 +50,23 @@ jobs:
           java-version: 17
       - name: Build and verify candidate without secrets
         env:
-          APP_VERSION: ${{ inputs.version || '3.9.80' }}
-          APP_CODE: ${{ inputs.version_code || '3000001' }}
-        run: bash tools/android-release/build-preview.sh "$RUNNER_TEMP/tilcayo-play" "$APP_VERSION" "$APP_CODE"
+          APP_VERSION: ${{ inputs.version || '3.9.82' }}
+          APP_CODE: ${{ inputs.version_code || '3000003' }}
+        run: |
+          set -euo pipefail
+          test "$APP_VERSION" != 3.9.80
+          for channel in play dev; do
+            bash tools/android-release/build-preview.sh "$RUNNER_TEMP/tilcayo-android" "$APP_VERSION" "$APP_CODE" "$channel"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: tilcayo-play-unsigned
-          path: ${{ runner.temp }}/tilcayo-play/play-unsigned.apk
+          name: tilcayo-android-unsigned
+          path: ${{ runner.temp }}/tilcayo-android/*-unsigned.apk
           if-no-files-found: error
           retention-days: 7
 
   publish-preview:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.publish || inputs.verify_signature)
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && (inputs.publish && inputs.launch_tested || inputs.verify_signature)
     needs: prepare
     runs-on: ubuntu-latest
     environment: android-release
@@ -65,8 +75,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: tilcayo-play-unsigned
-          path: ${{ runner.temp }}/tilcayo-play
+          name: tilcayo-android-unsigned
+          path: ${{ runner.temp }}/tilcayo-android
       - name: Ensure Android build tools
         run: |
           if [[ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]]; then
@@ -83,38 +93,42 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          d="$RUNNER_TEMP/tilcayo-play"
+          d="$RUNNER_TEMP/tilcayo-android"
           key="$(mktemp "$RUNNER_TEMP/tilcayo-key.XXXXXX")"
           trap 'rm -f "$key"' EXIT
           : "${SIGNING_STORE_B64:?Missing release signing secret}" "${SIGNING_STORE_PASSWORD:?Missing store password}" "${SIGNING_KEY_PASSWORD:?Missing key password}" "${SIGNING_KEY_ALIAS:?Missing alias}"
           printf '%s' "$SIGNING_STORE_B64" | base64 --decode > "$key"
           unset SIGNING_STORE_B64
           sdk="${ANDROID_HOME:?}/build-tools/35.0.0"
-          badging="$("$sdk/aapt2" dump badging "$d/play-unsigned.apk")"
-          printf '%s\n' "$badging" | grep -F "package: name='com.tilcayo.fat' versionCode='$APP_CODE' versionName='$APP_VERSION'"
-          "$sdk/zipalign" -f -P 16 4 "$d/play-unsigned.apk" "$d/play-aligned.apk"
-          apk="$d/tilcayo-play-$APP_VERSION.apk"
-          "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$SIGNING_KEY_ALIAS" --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD --v4-signing-enabled false --out "$apk" "$d/play-aligned.apk"
-          "$sdk/zipalign" -c -P 16 4 "$apk"
-          cert="$("$sdk/apksigner" verify --print-certs "$apk" | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')"
-          test "$cert" = 8eceefb037308d11454af33c0b7fa55f16fe2aab6ea5fecbe506535dc8353a8f
-          printf '%s\n' "Play APK signature matches the baseline signer."
+          for chan in play dev; do
+            pkg=com.tilcayo.fat
+            if [[ "$chan" == dev ]]; then pkg="$pkg.dev"; fi
+            badging="$("$sdk/aapt2" dump badging "$d/$chan-unsigned.apk")"
+            printf '%s\n' "$badging" | grep -F "package: name='$pkg' versionCode='$APP_CODE' versionName='$APP_VERSION'"
+            "$sdk/zipalign" -f -P 16 4 "$d/$chan-unsigned.apk" "$d/$chan-aligned.apk"
+            apk="$d/tilcayo-$chan-$APP_VERSION.apk"
+            "$sdk/apksigner" sign --ks "$key" --ks-key-alias "$SIGNING_KEY_ALIAS" --ks-pass env:SIGNING_STORE_PASSWORD --key-pass env:SIGNING_KEY_PASSWORD --v4-signing-enabled false --out "$apk" "$d/$chan-aligned.apk"
+            "$sdk/zipalign" -c -P 16 4 "$apk"
+            cert="$("$sdk/apksigner" verify --print-certs "$apk" | awk -F ': ' '/^Signer #1 certificate SHA-256 digest:/ {print $2}')"
+            test "$cert" = 8eceefb037308d11454af33c0b7fa55f16fe2aab6ea5fecbe506535dc8353a8f
+            printf '%s\n' "$chan APK signature matches the baseline signer."
+          done
           cd "$d"
-          sha256sum "tilcayo-play-$APP_VERSION.apk" > SHA256SUMS.txt
+          sha256sum "tilcayo-play-$APP_VERSION.apk" "tilcayo-dev-$APP_VERSION.apk" > SHA256SUMS.txt
       - name: Publish without changing stable updater
-        if: inputs.publish
+        if: inputs.publish && inputs.launch_tested
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          d="$RUNNER_TEMP/tilcayo-play"
-          tag="v$APP_VERSION-play-preview"
+          d="$RUNNER_TEMP/tilcayo-android"
+          tag="v$APP_VERSION-preview"
           if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; not overwriting."
             exit 1
           fi
-          gh release create "$tag" "$d/tilcayo-play-$APP_VERSION.apk" "$d/SHA256SUMS.txt" \
+          gh release create "$tag" "$d/tilcayo-play-$APP_VERSION.apk" "$d/tilcayo-dev-$APP_VERSION.apk" "$d/SHA256SUMS.txt" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "$APP_VERSION Play preview" \
-            --notes "Signed Play test build. Device/visual validation is separate. Stable updater, Dev and Telegram unchanged."
+            --title "$APP_VERSION Android Play + Dev preview" \
+            --notes "Signed Play and Dev test builds. Stable updaters and Telegram unchanged."
